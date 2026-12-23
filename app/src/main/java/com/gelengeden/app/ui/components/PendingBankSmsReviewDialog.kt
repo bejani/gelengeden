@@ -2,17 +2,17 @@ package com.gelengeden.app.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -46,7 +46,6 @@ import com.gelengeden.app.ui.util.formatMoney
  * A mandatory human confirmation gate for imported bank-SMS drafts.
  * Selecting "later" leaves the draft pending and does not create a transaction.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PendingBankSmsReviewDialog(
     pendingSms: PendingBankSms,
@@ -149,18 +148,19 @@ fun PendingBankSmsReviewDialog(
                             ),
                             shape = MaterialTheme.shapes.large
                         ) {
-                            FlowRow(
+                            LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .heightIn(max = 220.dp)
                                     .padding(12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                categories.forEach { option ->
+                                items(categories, key = { it }) { option ->
                                     FilterChip(
                                         selected = category == option,
                                         onClick = { category = option },
-                                        label = { Text(option) }
+                                        label = { Text(option) },
+                                        modifier = Modifier.fillMaxWidth()
                                     )
                                 }
                             }
