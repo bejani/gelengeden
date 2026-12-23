@@ -59,6 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gelengeden.app.R
 import com.gelengeden.app.data.BankSender
+import com.gelengeden.app.data.PendingBankSms
+import com.gelengeden.app.data.TransactionType
+import com.gelengeden.app.ui.components.PendingBankSmsReviewDialog
 import com.gelengeden.app.ui.viewmodel.TransactionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,6 +82,7 @@ fun BankSmsSettingsScreen(
     }
     var showAddDialog by remember { mutableStateOf(false) }
     var editingSender by remember { mutableStateOf<BankSender?>(null) }
+    var showSmsPreview by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner, context) {
@@ -179,6 +183,13 @@ fun BankSmsSettingsScreen(
                                 Text(stringResource(R.string.sms_enable_permission))
                             }
                         }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        OutlinedButton(
+                            onClick = { showSmsPreview = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.sms_preview_button))
+                        }
                     }
                 }
             }
@@ -256,6 +267,27 @@ fun BankSmsSettingsScreen(
                 )
                 editingSender = null
             }
+        )
+    }
+
+    if (showSmsPreview) {
+        val demoSms = PendingBankSms(
+            id = DEMO_PENDING_SMS_ID,
+            senderAddress = "DEMO-BANK",
+            senderLabel = stringResource(R.string.sms_preview_sender),
+            body = "",
+            receivedAt = System.currentTimeMillis(),
+            rawAmount = 1_250_000.0,
+            amountWasRial = false,
+            suggestedTitle = stringResource(R.string.sms_preview_title),
+            suggestedType = TransactionType.EXPENSE,
+            fingerprint = DEMO_PENDING_SMS_FINGERPRINT
+        )
+        PendingBankSmsReviewDialog(
+            pendingSms = demoSms,
+            categories = viewModel.categoriesFor(TransactionType.EXPENSE),
+            onLater = { showSmsPreview = false },
+            onConfirm = { _, _ -> showSmsPreview = false }
         )
     }
 }
@@ -376,6 +408,8 @@ private fun Context.hasPermission(permission: String): Boolean =
 
 private const val SMS_PERMISSION_REQUEST_CODE = 4101
 private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 4102
+private const val DEMO_PENDING_SMS_ID = -1L
+private const val DEMO_PENDING_SMS_FINGERPRINT = "gelengeden-demo-sms-preview"
 
 private fun requestSmsPermission(context: Context, permission: String, requestCode: Int) {
     val activity = context as? Activity ?: return

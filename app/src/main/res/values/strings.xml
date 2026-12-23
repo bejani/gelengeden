@@ -350,6 +350,9 @@
     <string name="sms_review_later">بعداً</string>
     <string name="sms_review_confirm">تأیید و ثبت</string>
     <string name="sms_review_missing_title">لطفاً عنوان تراکنش را وارد کنید</string>
+    <string name="sms_preview_button">نمایش نمونه پنل ثبت پیامک</string>
+    <string name="sms_preview_sender">بانک نمونه</string>
+    <string name="sms_preview_title">خرید نمونه</string>
 
     <!-- Category drill-down -->
     <string name="category_detail_title">جزئیات دسته‌بندی</string>
