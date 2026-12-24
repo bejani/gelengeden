@@ -45,12 +45,13 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             val themeMode by app.appearanceManager.themeMode.collectAsStateWithLifecycle()
+            val themeStyle by app.appearanceManager.themeStyle.collectAsStateWithLifecycle()
             val darkTheme = when (themeMode) {
                 AppearanceManager.ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 AppearanceManager.ThemeMode.LIGHT -> false
                 AppearanceManager.ThemeMode.DARK -> true
             }
-            GelengedenTheme(darkTheme = darkTheme) {
+            GelengedenTheme(darkTheme = darkTheme, themeStyle = themeStyle) {
                 // Force RTL for Persian UI even if system layout direction differs
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Surface(modifier = Modifier.fillMaxSize()) {

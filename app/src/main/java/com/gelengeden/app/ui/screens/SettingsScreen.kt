@@ -96,6 +96,7 @@ fun SettingsScreen(
     val changeState by authViewModel.changePasswordState.collectAsStateWithLifecycle()
     val patternState by authViewModel.patternSettingsState.collectAsStateWithLifecycle()
     val themeMode by appearanceManager.themeMode.collectAsStateWithLifecycle()
+    val themeStyle by appearanceManager.themeStyle.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -212,6 +213,27 @@ fun SettingsScreen(
                             label = stringResource(R.string.settings_theme_dark),
                             selected = themeMode == AppearanceManager.ThemeMode.DARK,
                             onClick = { appearanceManager.setThemeMode(AppearanceManager.ThemeMode.DARK) }
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(R.string.settings_theme_style_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        AppearanceModeOption(
+                            label = stringResource(R.string.settings_theme_style_modern),
+                            selected = themeStyle == AppearanceManager.ThemeStyle.MODERN,
+                            onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.MODERN) }
+                        )
+                        AppearanceModeOption(
+                            label = stringResource(R.string.settings_theme_style_classic),
+                            selected = themeStyle == AppearanceManager.ThemeStyle.CLASSIC,
+                            onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.CLASSIC) }
+                        )
+                        AppearanceModeOption(
+                            label = stringResource(R.string.settings_theme_style_youthful),
+                            selected = themeStyle == AppearanceManager.ThemeStyle.YOUTHFUL,
+                            onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.YOUTHFUL) }
                         )
                     }
                 }
