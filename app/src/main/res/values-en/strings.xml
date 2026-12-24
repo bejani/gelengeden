@@ -207,8 +207,21 @@
     <string name="backup_tips">Tip: keep the file somewhere safe. Restore fully replaces current data — create a fresh backup first.</string>
 
     <!-- Home screen widget -->
-    <string name="widget_balance_description">Shows balance, income, and expense on the home screen</string>
+    <string name="widget_balance_description">Shows a financial summary, expenses, latest transaction, and balance trend on the home screen</string>
     <string name="widget_placeholder_amount">0 Toman</string>
+    <string name="widget_today_expense">Today’s expense</string>
+    <string name="widget_month_expense">This month’s expense</string>
+    <string name="widget_top_category_value">Top category: %1$s · %2$s</string>
+    <string name="widget_no_category">Top category: no data yet</string>
+    <string name="widget_comparison_no_expense">Vs. last month: no expense</string>
+    <string name="widget_comparison_no_previous">Vs. last month: no expense last month</string>
+    <string name="widget_comparison_more">Vs. last month: %1$s more</string>
+    <string name="widget_comparison_less">Vs. last month: %1$s less</string>
+    <string name="widget_comparison_same">Vs. last month: same</string>
+    <string name="widget_last_transaction_value">Latest: %1$s · %2$s</string>
+    <string name="widget_no_transactions">Latest: no transactions yet</string>
+    <string name="widget_trend_positive">7-day trend: +%1$s</string>
+    <string name="widget_trend_negative">7-day trend: -%1$s</string>
 
     <!-- Login / auth -->
     <string name="login_title">Sign in</string>
@@ -307,7 +320,7 @@
     <string name="about_help_backup_title">Backup &amp; restore</string>
     <string name="about_help_backup_body">Use the backup icon to export or restore all transactions and categories as a JSON file. Restore fully replaces current data — make a fresh backup first.</string>
     <string name="about_help_widget_title">Home screen widget</string>
-    <string name="about_help_widget_body">Add the balance widget to your phone home screen to see balance, income, and expense without opening the app.</string>
+    <string name="about_help_widget_body">Add the financial summary widget to your phone home screen to see balance, today’s and this month’s expense, top category, month comparison, latest transaction, and the 7-day trend.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy_body">No cloud account or server is required. Your data is stored only in a local database on this device. The app password is used only on this device to lock access.</string>
     <string name="about_help_settings_title">Settings &amp; password</string>

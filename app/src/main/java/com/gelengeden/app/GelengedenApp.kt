@@ -45,19 +45,10 @@ class GelengedenApp : Application() {
             combine(
                 repository.getTotalIncome(),
                 repository.getTotalExpense()
-            ) { income, expense ->
-                Triple(income, expense, income - expense)
-            }
+            ) { income, expense -> income to expense }
                 .distinctUntilChanged()
-                .collect { (income, expense, balance) ->
-                    launch(Dispatchers.Main) {
-                        BalanceWidgetUpdater.updateAll(
-                            this@GelengedenApp,
-                            income,
-                            expense,
-                            balance
-                        )
-                    }
+                .collect {
+                    BalanceWidgetUpdater.refreshFromDatabase(this@GelengedenApp)
                 }
         }
     }

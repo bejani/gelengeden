@@ -9,55 +9,35 @@ import android.widget.RemoteViews
 import com.gelengeden.app.GelengedenApp
 import com.gelengeden.app.MainActivity
 import com.gelengeden.app.R
+import com.gelengeden.app.data.Transaction
+import com.gelengeden.app.data.TransactionType
 import com.gelengeden.app.ui.util.formatMoney
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Calendar
+import kotlin.math.abs
 
-/**
- * Builds and pushes RemoteViews for the balance home-screen widget.
- */
+/** Builds and pushes the financial summary home-screen widget. */
 object BalanceWidgetUpdater {
 
-    fun updateAll(
-        context: Context,
-        income: Double,
-        expense: Double,
-        balance: Double
-    ) {
-        val appWidgetManager = AppWidgetManager.getInstance(context)
-        val ids = appWidgetManager.getAppWidgetIds(
-            ComponentName(context, BalanceWidgetProvider::class.java)
-        )
-        if (ids.isEmpty()) return
-
-        val views = buildRemoteViews(context, income, expense, balance)
-        ids.forEach { id ->
-            appWidgetManager.updateAppWidget(id, views)
-        }
-    }
-
-    fun updateWidgets(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray,
-        income: Double,
-        expense: Double,
-        balance: Double
-    ) {
-        if (appWidgetIds.isEmpty()) return
-        val views = buildRemoteViews(context, income, expense, balance)
-        appWidgetIds.forEach { id ->
-            appWidgetManager.updateAppWidget(id, views)
-        }
-    }
+    private data class WidgetSummary(
+        val balance: Double,
+        val todayExpense: Double,
+        val monthExpense: Double,
+        val topExpenseCategory: String?,
+        val topExpenseAmount: Double,
+        val previousMonthExpense: Double,
+        val latestTransaction: Transaction?,
+        val sevenDayNet: Double
+    )
 
     suspend fun refreshFromDatabase(context: Context) {
         val app = context.applicationContext as? GelengedenApp ?: return
-        val (income, expense, balance) = withContext(Dispatchers.IO) {
-            app.repository.getTotalsOnce()
+        val summary = withContext(Dispatchers.IO) {
+            buildSummary(app.repository.getAllTransactionsOnce())
         }
         withContext(Dispatchers.Main) {
-            updateAll(app, income, expense, balance)
+            updateAll(context, summary)
         }
     }
 
@@ -66,25 +46,123 @@ object BalanceWidgetUpdater {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
+        if (appWidgetIds.isEmpty()) return
         val app = context.applicationContext as? GelengedenApp ?: return
-        val (income, expense, balance) = withContext(Dispatchers.IO) {
-            app.repository.getTotalsOnce()
+        val summary = withContext(Dispatchers.IO) {
+            buildSummary(app.repository.getAllTransactionsOnce())
         }
         withContext(Dispatchers.Main) {
-            updateWidgets(app, appWidgetManager, appWidgetIds, income, expense, balance)
+            updateWidgets(context, appWidgetManager, appWidgetIds, summary)
         }
     }
 
-    private fun buildRemoteViews(
+    private fun updateAll(context: Context, summary: WidgetSummary) {
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val ids = appWidgetManager.getAppWidgetIds(
+            ComponentName(context, BalanceWidgetProvider::class.java)
+        )
+        updateWidgets(context, appWidgetManager, ids, summary)
+    }
+
+    private fun updateWidgets(
         context: Context,
-        income: Double,
-        expense: Double,
-        balance: Double
-    ): RemoteViews {
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray,
+        summary: WidgetSummary
+    ) {
+        if (appWidgetIds.isEmpty()) return
+        val views = buildRemoteViews(context, summary)
+        appWidgetIds.forEach { id -> appWidgetManager.updateAppWidget(id, views) }
+    }
+
+    private fun buildSummary(transactions: List<Transaction>): WidgetSummary {
+        val now = Calendar.getInstance()
+        val todayStart = startOfDay(now)
+        val monthStart = startOfMonth(now)
+        val previousMonthStart = (monthStart.clone() as Calendar).apply {
+            add(Calendar.MONTH, -1)
+        }
+        val sevenDayStart = (todayStart.clone() as Calendar).apply {
+            add(Calendar.DAY_OF_YEAR, -6)
+        }
+        val currentMonth = transactions.filter { it.dateMillis >= monthStart.timeInMillis }
+        val previousMonth = transactions.filter {
+            it.dateMillis >= previousMonthStart.timeInMillis &&
+                it.dateMillis < monthStart.timeInMillis
+        }
+        val today = transactions.filter { it.dateMillis >= todayStart.timeInMillis }
+        val sevenDays = transactions.filter { it.dateMillis >= sevenDayStart.timeInMillis }
+        val currentMonthExpenses = currentMonth.filter { it.type == TransactionType.EXPENSE }
+        val categoryTotals = currentMonthExpenses
+            .groupingBy { it.category }
+            .fold(0.0) { total, transaction -> total + transaction.amount }
+            .maxByOrNull { it.value }
+
+        return WidgetSummary(
+            balance = transactions.sumOf {
+                if (it.type == TransactionType.INCOME) it.amount else -it.amount
+            },
+            todayExpense = today.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount },
+            monthExpense = currentMonthExpenses.sumOf { it.amount },
+            topExpenseCategory = categoryTotals?.key,
+            topExpenseAmount = categoryTotals?.value ?: 0.0,
+            previousMonthExpense = previousMonth.filter { it.type == TransactionType.EXPENSE }
+                .sumOf { it.amount },
+            latestTransaction = transactions.maxByOrNull { it.dateMillis },
+            sevenDayNet = sevenDays.sumOf {
+                if (it.type == TransactionType.INCOME) it.amount else -it.amount
+            }
+        )
+    }
+
+    private fun startOfDay(source: Calendar): Calendar = (source.clone() as Calendar).apply {
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+
+    private fun startOfMonth(source: Calendar): Calendar = startOfDay(source).apply {
+        set(Calendar.DAY_OF_MONTH, 1)
+    }
+
+    private fun buildRemoteViews(context: Context, summary: WidgetSummary): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_balance)
-        views.setTextViewText(R.id.widget_balance_value, formatMoney(balance))
-        views.setTextViewText(R.id.widget_income_value, formatMoney(income))
-        views.setTextViewText(R.id.widget_expense_value, formatMoney(expense))
+        views.setTextViewText(R.id.widget_balance_value, formatMoney(summary.balance))
+        views.setTextViewText(R.id.widget_today_expense_value, formatMoney(summary.todayExpense))
+        views.setTextViewText(R.id.widget_month_expense_value, formatMoney(summary.monthExpense))
+        views.setTextViewText(
+            R.id.widget_top_category_value,
+            summary.topExpenseCategory?.let {
+                context.getString(
+                    R.string.widget_top_category_value,
+                    it,
+                    formatMoney(summary.topExpenseAmount)
+                )
+            } ?: context.getString(R.string.widget_no_category)
+        )
+        views.setTextViewText(
+            R.id.widget_month_comparison_value,
+            monthComparison(context, summary.monthExpense, summary.previousMonthExpense)
+        )
+        views.setTextViewText(
+            R.id.widget_last_transaction_value,
+            summary.latestTransaction?.let {
+                context.getString(
+                    R.string.widget_last_transaction_value,
+                    it.title,
+                    formatMoney(if (it.type == TransactionType.INCOME) it.amount else -it.amount)
+                )
+            } ?: context.getString(R.string.widget_no_transactions)
+        )
+        views.setTextViewText(
+            R.id.widget_balance_trend_value,
+            context.getString(
+                if (summary.sevenDayNet >= 0) R.string.widget_trend_positive
+                else R.string.widget_trend_negative,
+                formatMoney(abs(summary.sevenDayNet))
+            )
+        )
 
         val openApp = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -97,5 +175,19 @@ object BalanceWidgetUpdater {
         )
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
         return views
+    }
+
+    private fun monthComparison(context: Context, current: Double, previous: Double): String = when {
+        previous == 0.0 && current == 0.0 -> context.getString(R.string.widget_comparison_no_expense)
+        previous == 0.0 -> context.getString(R.string.widget_comparison_no_previous)
+        current > previous -> context.getString(
+            R.string.widget_comparison_more,
+            formatMoney(current - previous)
+        )
+        current < previous -> context.getString(
+            R.string.widget_comparison_less,
+            formatMoney(previous - current)
+        )
+        else -> context.getString(R.string.widget_comparison_same)
     }
 }

@@ -214,8 +214,21 @@
     <string name="backup_tips">نکته: فایل را در جایی امن نگه دارید. بازیابی، داده‌های فعلی را کامل جایگزین می‌کند — قبل از بازیابی یک پشتیبان تازه بگیرید.</string>
 
     <!-- Home screen widget -->
-    <string name="widget_balance_description">موجودی، درآمد و هزینه را روی صفحهٔ اصلی نشان می‌دهد</string>
+    <string name="widget_balance_description">خلاصهٔ مالی، هزینه‌ها، آخرین تراکنش و روند موجودی را روی صفحهٔ اصلی نشان می‌دهد</string>
     <string name="widget_placeholder_amount">۰ تومان</string>
+    <string name="widget_today_expense">هزینه امروز</string>
+    <string name="widget_month_expense">هزینه این ماه</string>
+    <string name="widget_top_category_value">بیشترین دسته: %1$s · %2$s</string>
+    <string name="widget_no_category">بیشترین دسته: هنوز داده‌ای نیست</string>
+    <string name="widget_comparison_no_expense">مقایسه با ماه قبل: هزینه‌ای نیست</string>
+    <string name="widget_comparison_no_previous">مقایسه با ماه قبل: ماه قبل هزینه‌ای نیست</string>
+    <string name="widget_comparison_more">مقایسه با ماه قبل: %1$s بیشتر</string>
+    <string name="widget_comparison_less">مقایسه با ماه قبل: %1$s کمتر</string>
+    <string name="widget_comparison_same">مقایسه با ماه قبل: برابر</string>
+    <string name="widget_last_transaction_value">آخرین تراکنش: %1$s · %2$s</string>
+    <string name="widget_no_transactions">آخرین تراکنش: هنوز تراکنشی نیست</string>
+    <string name="widget_trend_positive">روند ۷ روز اخیر: +%1$s</string>
+    <string name="widget_trend_negative">روند ۷ روز اخیر: -%1$s</string>
 
     <!-- Login / auth -->
     <string name="login_title">ورود</string>
@@ -314,7 +327,7 @@
     <string name="about_help_backup_title">پشتیبان‌گیری و بازیابی</string>
     <string name="about_help_backup_body">از آیکون پشتیبان، همهٔ تراکنش‌ها و دسته‌ها را به‌صورت فایل JSON ذخیره یا بازیابی کنید. بازیابی داده‌های فعلی را کامل جایگزین می‌کند — قبلش یک پشتیبان تازه بگیرید.</string>
     <string name="about_help_widget_title">ویجت صفحهٔ اصلی</string>
-    <string name="about_help_widget_body">ویجت موجودی را به صفحهٔ اصلی گوشی اضافه کنید تا بدون باز کردن برنامه، موجودی، درآمد و هزینه را ببینید.</string>
+    <string name="about_help_widget_body">ویجت خلاصهٔ مالی را به صفحهٔ اصلی گوشی اضافه کنید تا بدون باز کردن برنامه، موجودی، هزینه امروز و ماه، دستهٔ برتر، مقایسه با ماه قبل، آخرین تراکنش و روند ۷ روز اخیر را ببینید.</string>
     <string name="about_privacy_title">حریم خصوصی</string>
     <string name="about_privacy_body">هیچ حساب ابری یا سروری در کار نیست. داده‌ها فقط در پایگاه دادهٔ محلی روی گوشی شما ذخیره می‌شوند. رمز عبور برنامه فقط روی همین دستگاه برای قفل دسترسی استفاده می‌شود.</string>
     <string name="about_help_settings_title">تنظیمات و رمز عبور</string>
