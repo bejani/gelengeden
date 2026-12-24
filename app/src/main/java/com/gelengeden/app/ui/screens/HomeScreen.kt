@@ -57,6 +57,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,6 +92,7 @@ import java.util.Locale
 
 private const val XLSX_MIME =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+private const val HOME_TRANSACTION_PAGE_SIZE = 10
 
 private enum class ExportFormat {
     CSV,
@@ -129,6 +131,8 @@ fun HomeScreen(
     var pendingExport by remember { mutableStateOf<PendingExport?>(null) }
     var isExporting by remember { mutableStateOf(false) }
     var showFilterDialog by remember { mutableStateOf(false) }
+    var transactionPage by remember { mutableStateOf(0) }
+    var showAllTransactions by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
@@ -136,6 +140,23 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val hasSearch = uiState.searchQuery.isNotBlank()
     val hasActiveFilters = hasSearch || uiState.filter != FilterType.ALL || selectedCategory != null
+    val transactionPageCount = (uiState.transactions.size + HOME_TRANSACTION_PAGE_SIZE - 1) /
+        HOME_TRANSACTION_PAGE_SIZE
+    val visibleTransactions = if (showAllTransactions) {
+        uiState.transactions
+    } else {
+        uiState.transactions.drop(transactionPage * HOME_TRANSACTION_PAGE_SIZE)
+            .take(HOME_TRANSACTION_PAGE_SIZE)
+    }
+
+    LaunchedEffect(uiState.filter, uiState.searchQuery, uiState.selectedCategory, uiState.listGeneration) {
+        transactionPage = 0
+    }
+    LaunchedEffect(uiState.transactions.size) {
+        if (transactionPage >= transactionPageCount.coerceAtLeast(1)) {
+            transactionPage = (transactionPageCount - 1).coerceAtLeast(0)
+        }
+    }
 
     fun shareExport(uri: Uri, mime: String) {
         runCatching {
@@ -413,37 +434,55 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.transactions),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(
-                            onClick = {
-                                if (uiState.transactions.isEmpty()) {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            context.getString(R.string.export_empty)
-                                        )
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (uiState.transactions.isNotEmpty()) {
+                                TextButton(
+                                    onClick = {
+                                        showAllTransactions = !showAllTransactions
+                                        transactionPage = 0
                                     }
-                                } else {
-                                    showExportDialog = true
+                                ) {
+                                    Text(
+                                        stringResource(
+                                            if (showAllTransactions) {
+                                                R.string.show_paginated_transactions
+                                            } else {
+                                                R.string.show_all_transactions
+                                            }
+                                        )
+                                    )
                                 }
-                            },
-                            enabled = !isExporting
-                        ) {
-                            if (isExporting) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    strokeWidth = 2.dp
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.FileDownload,
-                                    contentDescription = stringResource(R.string.export_list_cd)
-                                )
+                            }
+                            IconButton(
+                                onClick = {
+                                    if (uiState.transactions.isEmpty()) {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                context.getString(R.string.export_empty)
+                                            )
+                                        }
+                                    } else {
+                                        showExportDialog = true
+                                    }
+                                },
+                                enabled = !isExporting
+                            ) {
+                                if (isExporting) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.dp
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Default.FileDownload,
+                                        contentDescription = stringResource(R.string.export_list_cd)
+                                    )
+                                }
                             }
                         }
-                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -547,7 +586,7 @@ fun HomeScreen(
                     }
                 } else {
                     items(
-                        items = uiState.transactions,
+                        items = visibleTransactions,
                         key = { transaction -> "${uiState.listGeneration}:${transaction.id}" }
                     ) { transaction ->
                         TransactionItem(
@@ -555,6 +594,40 @@ fun HomeScreen(
                             onClick = { onTransactionClick(transaction.id) },
                             onDelete = { pendingDelete = transaction }
                         )
+                    }
+
+                    if (!showAllTransactions && transactionPageCount > 1) {
+                        item {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                TextButton(
+                                    onClick = { transactionPage-- },
+                                    enabled = transactionPage > 0
+                                ) {
+                                    Text(stringResource(R.string.previous_page))
+                                }
+                                Text(
+                                    text = stringResource(
+                                        R.string.page_indicator,
+                                        transactionPage + 1,
+                                        transactionPageCount
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    modifier = Modifier.padding(horizontal = 8.dp)
+                                )
+                                TextButton(
+                                    onClick = { transactionPage++ },
+                                    enabled = transactionPage < transactionPageCount - 1
+                                ) {
+                                    Text(stringResource(R.string.next_page))
+                                }
+                            }
+                        }
                     }
                 }
 

@@ -20,6 +20,11 @@
     <string name="currency_suffix">Toman</string>
 
     <string name="transactions">Transactions</string>
+    <string name="show_all_transactions">Show all</string>
+    <string name="show_paginated_transactions">Paginate</string>
+    <string name="previous_page">Previous</string>
+    <string name="next_page">Next</string>
+    <string name="page_indicator">Page %1$d of %2$d</string>
     <string name="reports">Reports</string>
     <string name="manage_categories">Manage categories</string>
     <string name="add_transaction">Add transaction</string>
