@@ -15,6 +15,9 @@ class TransactionRepository(
 
     fun getAllTransactions(): Flow<List<Transaction>> = transactionDao.getAllTransactions()
 
+    suspend fun getAllTransactionsOnce(): List<Transaction> =
+        transactionDao.getAllTransactionsOnce()
+
     fun getTransactionsByType(type: TransactionType): Flow<List<Transaction>> =
         transactionDao.getTransactionsByType(type)
 
