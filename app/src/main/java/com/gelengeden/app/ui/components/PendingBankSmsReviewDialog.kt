@@ -1,5 +1,6 @@
 package com.gelengeden.app.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +50,7 @@ import com.gelengeden.app.ui.util.formatMoney
  * A mandatory human confirmation gate for imported bank-SMS drafts.
  * Selecting "later" leaves the draft pending and does not create a transaction.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PendingBankSmsReviewDialog(
     pendingSms: PendingBankSms,
