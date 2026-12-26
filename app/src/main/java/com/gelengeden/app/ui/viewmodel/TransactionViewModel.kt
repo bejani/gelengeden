@@ -405,10 +405,18 @@ class TransactionViewModel(
         }
     }
 
-    fun recordPendingBankSms(pendingId: Long, title: String, category: String) {
+    fun recordPendingBankSms(
+        pendingId: Long,
+        title: String,
+        category: String,
+        onResult: (Result<Unit>) -> Unit = {}
+    ) {
         viewModelScope.launch {
-            repository.recordPendingBankSms(pendingId, title, category)
-                .onFailure { _bankSmsMessage.emit(it.message ?: "Could not record bank SMS") }
+            val result = repository.recordPendingBankSms(pendingId, title, category)
+            result.onFailure {
+                _bankSmsMessage.emit(it.message ?: "Could not record bank SMS")
+            }
+            onResult(result)
         }
     }
 

@@ -158,6 +158,12 @@ fun HomeScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        viewModel.bankSmsMessage.collect { message ->
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
     fun shareExport(uri: Uri, mime: String) {
         runCatching {
             val share = Intent(Intent.ACTION_SEND).apply {
@@ -724,8 +730,22 @@ fun HomeScreen(
                 .ifEmpty { viewModel.categoriesFor(pendingSms.suggestedType) },
             onLater = { deferredBankSmsId = pendingSms.id },
             onConfirm = { title, category ->
-                viewModel.recordPendingBankSms(pendingSms.id, title, category)
-                deferredBankSmsId = null
+                viewModel.recordPendingBankSms(pendingSms.id, title, category) { result ->
+                    if (result.isSuccess) {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                context.getString(
+                                    if (pendingBankSms.size > 1) {
+                                        R.string.sms_recorded_next
+                                    } else {
+                                        R.string.sms_recorded_success
+                                    }
+                                )
+                            )
+                        }
+                        deferredBankSmsId = null
+                    }
+                }
             }
         )
     }

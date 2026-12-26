@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -26,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +63,12 @@ fun PendingBankSmsReviewDialog(
         mutableStateOf(
             categories.firstOrNull { it == other } ?: categories.firstOrNull().orEmpty()
         )
+    }
+    val confirmButtonRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(category) {
+        if (category.isNotBlank()) {
+            confirmButtonRequester.bringIntoView()
+        }
     }
     val typeName = stringResource(
         if (pendingSms.suggestedType == TransactionType.INCOME) R.string.income else R.string.expense
@@ -187,6 +196,7 @@ fun PendingBankSmsReviewDialog(
                                 onConfirm(title, category)
                             }
                         },
+                        modifier = Modifier.bringIntoViewRequester(confirmButtonRequester),
                         enabled = category.isNotBlank()
                     ) {
                         Text(stringResource(R.string.sms_review_confirm))
