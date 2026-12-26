@@ -58,6 +58,40 @@ class BankSmsParserTest {
     }
 
     @Test
+    fun `parses Bank Melli bridge transfer as income`() {
+        val parsed = BankSmsParser.parse(
+            """
+            بانك ملي ايران
+            حواله پل:150,000,000+
+            حساب:58003
+            مانده:176,545,788
+            1003-21:18
+            """.trimIndent()
+        )
+
+        requireNotNull(parsed)
+        assertEquals(TransactionType.INCOME, parsed.type)
+        assertEquals(150_000_000.0, parsed.amount, 0.0)
+    }
+
+    @Test
+    fun `parses Bank Melli transfer as expense`() {
+        val parsed = BankSmsParser.parse(
+            """
+            بانك ملي ايران
+            انتقال:2,821,000-
+            حساب:08005
+            مانده:13,006,151
+            1005-07:13
+            """.trimIndent()
+        )
+
+        requireNotNull(parsed)
+        assertEquals(TransactionType.EXPENSE, parsed.type)
+        assertEquals(2_821_000.0, parsed.amount, 0.0)
+    }
+
+    @Test
     fun `parses Persian digit income message`() {
         val parsed = BankSmsParser.parse("واریز: ۱۲٬۵۰۰")
 

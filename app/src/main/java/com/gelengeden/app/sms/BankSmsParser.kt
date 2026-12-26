@@ -18,6 +18,11 @@ object BankSmsParser {
         pattern = """(?im)(برداشت|واریز|واريز|بستانکار|بستانكار)\s*[:：-]?\s*([0-9۰-۹٠-٩,٬\s]+)"""
     )
 
+    /** Bank Melli uses transfer labels with the sign after the amount. */
+    private val signedTransferPattern = Regex(
+        pattern = """(?im)(حواله\s+پل|حواله|انتقال)\s*[:：-]?\s*([0-9۰-۹٠-٩,٬\s]+)\s*([+-])"""
+    )
+
     /**
      * Some bank messages omit a transaction label and put the signed amount on its own line.
      * Anchoring to a whole line avoids treating a positive "مانده" (balance) as an income.
@@ -48,6 +53,16 @@ object BankSmsParser {
                 else -> return null
             }
             return parsedAmount(match.groupValues[2], type)
+        }
+
+        val transferMatch = signedTransferPattern.find(body)
+        if (transferMatch != null) {
+            val type = if (transferMatch.groupValues[3] == "-") {
+                TransactionType.EXPENSE
+            } else {
+                TransactionType.INCOME
+            }
+            return parsedAmount(transferMatch.groupValues[2], type)
         }
 
         val labeledMatch = labeledAmountPattern.find(body)
