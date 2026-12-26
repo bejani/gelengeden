@@ -42,6 +42,22 @@ class BankSmsParserTest {
     }
 
     @Test
+    fun `parses Mehr bank withdrawal with trailing minus sign`() {
+        val parsed = BankSmsParser.parse(
+            """
+            200670011522017001
+            10,000,000-
+            1405/10/4-14:24
+            مانده:694,625,550
+            """.trimIndent()
+        )
+
+        requireNotNull(parsed)
+        assertEquals(TransactionType.EXPENSE, parsed.type)
+        assertEquals(10_000_000.0, parsed.amount, 0.0)
+    }
+
+    @Test
     fun `parses Persian digit income message`() {
         val parsed = BankSmsParser.parse("واریز: ۱۲٬۵۰۰")
 

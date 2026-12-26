@@ -26,6 +26,11 @@ object BankSmsParser {
         pattern = """(?m)^\s*([+-])\s*([0-9۰-۹٠-٩,٬\s]+)\s*$"""
     )
 
+    /** Some banks append the sign after the amount, for example "10,000,000-". */
+    private val trailingSignedAmountLinePattern = Regex(
+        pattern = """(?m)^\s*([0-9۰-۹٠-٩,٬\s]+)\s*([+-])\s*$"""
+    )
+
     /** Handles bank templates that put descriptive text between the transaction type and amount. */
     private val labeledAmountPattern = Regex(
         pattern = """(?im)(?:مبلغ\s*(?:تراکنش)?|amount)\s*[:：-]?\s*([0-9۰-۹٠-٩,٬\s]+)"""
@@ -55,13 +60,23 @@ object BankSmsParser {
             return parsedAmount(labeledMatch.groupValues[1], type)
         }
 
-        val signedMatch = signedAmountLinePattern.find(body) ?: return null
-        val type = if (signedMatch.groupValues[1] == "-") {
+        val signedMatch = signedAmountLinePattern.find(body)
+        if (signedMatch != null) {
+            val type = if (signedMatch.groupValues[1] == "-") {
+                TransactionType.EXPENSE
+            } else {
+                TransactionType.INCOME
+            }
+            return parsedAmount(signedMatch.groupValues[2], type)
+        }
+
+        val trailingSignedMatch = trailingSignedAmountLinePattern.find(body) ?: return null
+        val type = if (trailingSignedMatch.groupValues[2] == "-") {
             TransactionType.EXPENSE
         } else {
             TransactionType.INCOME
         }
-        return parsedAmount(signedMatch.groupValues[2], type)
+        return parsedAmount(trailingSignedMatch.groupValues[1], type)
     }
 
     private fun parsedAmount(rawAmount: String, type: TransactionType): ParsedBankSms? {
