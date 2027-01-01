@@ -76,66 +76,49 @@ data class ReportUiState(
 )
 
 fun currentMonthRange(now: Calendar = Calendar.getInstance()): DateRange {
-    val start = now.clone() as Calendar
-    start.set(Calendar.DAY_OF_MONTH, 1)
-    start.set(Calendar.HOUR_OF_DAY, 0)
-    start.set(Calendar.MINUTE, 0)
-    start.set(Calendar.SECOND, 0)
-    start.set(Calendar.MILLISECOND, 0)
-
-    val end = start.clone() as Calendar
-    end.add(Calendar.MONTH, 1)
-    end.add(Calendar.MILLISECOND, -1)
-    return DateRange(start.timeInMillis, end.timeInMillis)
+    val date = persianDateFromCalendar(now)
+    return persianMonthRange(date.year, date.month)
 }
 
 fun lastMonthRange(now: Calendar = Calendar.getInstance()): DateRange {
-    val start = now.clone() as Calendar
-    start.set(Calendar.DAY_OF_MONTH, 1)
-    start.set(Calendar.HOUR_OF_DAY, 0)
-    start.set(Calendar.MINUTE, 0)
-    start.set(Calendar.SECOND, 0)
-    start.set(Calendar.MILLISECOND, 0)
-    start.add(Calendar.MONTH, -1)
-
-    val end = start.clone() as Calendar
-    end.add(Calendar.MONTH, 1)
-    end.add(Calendar.MILLISECOND, -1)
-    return DateRange(start.timeInMillis, end.timeInMillis)
+    val date = persianDateFromCalendar(now)
+    val (year, month) = shiftPersianMonth(date.year, date.month, -1)
+    return persianMonthRange(year, month)
 }
 
 fun lastNMonthsRange(months: Int, now: Calendar = Calendar.getInstance()): DateRange {
+    val date = persianDateFromCalendar(now)
+    val (startYear, startMonth) = shiftPersianMonth(date.year, date.month, -(months - 1))
     val end = now.clone() as Calendar
     end.set(Calendar.HOUR_OF_DAY, 23)
     end.set(Calendar.MINUTE, 59)
     end.set(Calendar.SECOND, 59)
     end.set(Calendar.MILLISECOND, 999)
-
-    val start = now.clone() as Calendar
-    start.set(Calendar.DAY_OF_MONTH, 1)
-    start.set(Calendar.HOUR_OF_DAY, 0)
-    start.set(Calendar.MINUTE, 0)
-    start.set(Calendar.SECOND, 0)
-    start.set(Calendar.MILLISECOND, 0)
-    start.add(Calendar.MONTH, -(months - 1))
-    return DateRange(start.timeInMillis, end.timeInMillis)
+    return DateRange(
+        persianMonthStartMillis(startYear, startMonth),
+        end.timeInMillis
+    )
 }
 
 fun thisYearRange(now: Calendar = Calendar.getInstance()): DateRange {
-    val start = now.clone() as Calendar
-    start.set(Calendar.MONTH, Calendar.JANUARY)
-    start.set(Calendar.DAY_OF_MONTH, 1)
-    start.set(Calendar.HOUR_OF_DAY, 0)
-    start.set(Calendar.MINUTE, 0)
-    start.set(Calendar.SECOND, 0)
-    start.set(Calendar.MILLISECOND, 0)
-
+    val date = persianDateFromCalendar(now)
     val end = now.clone() as Calendar
     end.set(Calendar.HOUR_OF_DAY, 23)
     end.set(Calendar.MINUTE, 59)
     end.set(Calendar.SECOND, 59)
     end.set(Calendar.MILLISECOND, 999)
-    return DateRange(start.timeInMillis, end.timeInMillis)
+    return DateRange(persianMonthStartMillis(date.year, 0), end.timeInMillis)
+}
+
+private fun persianDateFromCalendar(calendar: Calendar): PersianDate = gregorianToPersian(
+    calendar.get(Calendar.YEAR),
+    calendar.get(Calendar.MONTH) + 1,
+    calendar.get(Calendar.DAY_OF_MONTH)
+)
+
+private fun shiftPersianMonth(year: Int, month: Int, offset: Int): Pair<Int, Int> {
+    val absoluteMonth = year * 12 + month + offset
+    return absoluteMonth / 12 to Math.floorMod(absoluteMonth, 12)
 }
 
 fun rangeForPreset(preset: ReportPeriodPreset, custom: DateRange? = null): DateRange {

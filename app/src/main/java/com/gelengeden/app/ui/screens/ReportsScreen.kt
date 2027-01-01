@@ -1,6 +1,5 @@
 package com.gelengeden.app.ui.screens
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gelengeden.app.R
 import com.gelengeden.app.data.TransactionType
 import com.gelengeden.app.ui.components.PersianMonthPickerDialog
+import com.gelengeden.app.ui.components.PersianDatePickerDialog
 import com.gelengeden.app.ui.components.charts.BalanceSparkline
 import com.gelengeden.app.ui.components.charts.CategoryPieChart
 import com.gelengeden.app.ui.components.charts.MonthlyBarChart
@@ -74,42 +73,8 @@ fun ReportsScreen(
     onCategoryClick: (CategoryTotal, Long, Long) -> Unit
 ) {
     val report by viewModel.reportState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     var showMonthPicker by remember { mutableStateOf(false) }
-
-    fun openStartDatePicker() {
-        val cal = Calendar.getInstance().apply { timeInMillis = report.range.startMillis }
-        DatePickerDialog(
-            context,
-            { _, year, month, day ->
-                val start = Calendar.getInstance().apply {
-                    set(year, month, day, 0, 0, 0)
-                    set(Calendar.MILLISECOND, 0)
-                }.timeInMillis
-                viewModel.setCustomDateRange(start, report.range.endMillis)
-            },
-            cal.get(Calendar.YEAR),
-            cal.get(Calendar.MONTH),
-            cal.get(Calendar.DAY_OF_MONTH)
-        ).show()
-    }
-
-    fun openEndDatePicker() {
-        val cal = Calendar.getInstance().apply { timeInMillis = report.range.endMillis }
-        DatePickerDialog(
-            context,
-            { _, year, month, day ->
-                val end = Calendar.getInstance().apply {
-                    set(year, month, day, 23, 59, 59)
-                    set(Calendar.MILLISECOND, 999)
-                }.timeInMillis
-                viewModel.setCustomDateRange(report.range.startMillis, end)
-            },
-            cal.get(Calendar.YEAR),
-            cal.get(Calendar.MONTH),
-            cal.get(Calendar.DAY_OF_MONTH)
-        ).show()
-    }
+    var customDateTarget by remember { mutableStateOf<CustomDateTarget?>(null) }
 
     Scaffold(
         topBar = {
@@ -176,12 +141,12 @@ fun ReportsScreen(
                         Text(stringResource(R.string.pick_month))
                     }
                     if (report.preset == ReportPeriodPreset.CUSTOM) {
-                        TextButton(onClick = { openStartDatePicker() }) {
+                        TextButton(onClick = { customDateTarget = CustomDateTarget.START }) {
                             Icon(Icons.Default.DateRange, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(stringResource(R.string.from))
                         }
-                        TextButton(onClick = { openEndDatePicker() }) {
+                        TextButton(onClick = { customDateTarget = CustomDateTarget.END }) {
                             Icon(Icons.Default.DateRange, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(stringResource(R.string.to))
@@ -358,6 +323,37 @@ fun ReportsScreen(
             }
         )
     }
+
+    customDateTarget?.let { target ->
+        PersianDatePickerDialog(
+            initialDateMillis = if (target == CustomDateTarget.START) {
+                report.range.startMillis
+            } else {
+                report.range.endMillis
+            },
+            onDismiss = { customDateTarget = null },
+            onDateSelected = { selectedMillis ->
+                val endOfSelectedDay = Calendar.getInstance().apply {
+                    timeInMillis = selectedMillis
+                    set(Calendar.HOUR_OF_DAY, 23)
+                    set(Calendar.MINUTE, 59)
+                    set(Calendar.SECOND, 59)
+                    set(Calendar.MILLISECOND, 999)
+                }.timeInMillis
+                if (target == CustomDateTarget.START) {
+                    viewModel.setCustomDateRange(selectedMillis, report.range.endMillis)
+                } else {
+                    viewModel.setCustomDateRange(report.range.startMillis, endOfSelectedDay)
+                }
+                customDateTarget = null
+            }
+        )
+    }
+}
+
+private enum class CustomDateTarget {
+    START,
+    END
 }
 
 @Composable
