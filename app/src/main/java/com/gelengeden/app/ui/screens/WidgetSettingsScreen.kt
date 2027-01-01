@@ -1,7 +1,9 @@
 package com.gelengeden.app.ui.screens
 
-import android.graphics.Color
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,17 +27,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,8 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,38 +56,42 @@ import com.gelengeden.app.data.WidgetAppearanceManager
 import com.gelengeden.app.widget.BalanceWidgetUpdater
 import kotlinx.coroutines.launch
 
+private val widgetBackgroundPalette = listOf(
+    Color(0xFF1565C0), Color(0xFF00695C), Color(0xFF2E7D32),
+    Color(0xFF6D4C41), Color(0xFF6A1B9A), Color(0xFFE65100),
+    Color(0xFFAD1457), Color(0xFF37474F), Color(0xFF263238)
+)
+
+private val widgetPrimaryPalette = listOf(
+    Color.White, Color(0xFFFFF8E1), Color(0xFFE3F2FD),
+    Color(0xFF101820), Color(0xFF263238), Color(0xFF4E342E)
+)
+
+private val widgetAccentPalette = listOf(
+    Color(0xFFFFCDD2), Color(0xFFB2FFB2), Color(0xFFFFE082),
+    Color(0xFFB3E5FC), Color(0xFFD1C4E9), Color(0xFFFFCCBC),
+    Color(0xFFF8BBD0), Color.White
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetSettingsScreen(
     onBack: () -> Unit
 ) {
-    val context = LocalContext.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val initial = remember(context) { WidgetAppearanceManager.load(context) }
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var backgroundHex by remember { mutableStateOf(initial.backgroundColor.toHex()) }
-    var primaryHex by remember { mutableStateOf(initial.primaryColor.toHex()) }
-    var accentHex by remember { mutableStateOf(initial.accentColor.toHex()) }
+    var backgroundColor by remember { mutableIntStateOf(initial.backgroundColor) }
+    var primaryColor by remember { mutableIntStateOf(initial.primaryColor) }
+    var accentColor by remember { mutableIntStateOf(initial.accentColor) }
     var fontSize by remember { mutableFloatStateOf(initial.fontSizeSp) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    fun parseHex(value: String): Int? = runCatching {
-        Color.parseColor(if (value.startsWith("#")) value else "#$value")
-    }.getOrNull()
 
     fun save() {
-        val background = parseHex(backgroundHex)
-        val primary = parseHex(primaryHex)
-        val accent = parseHex(accentHex)
-        if (background == null || primary == null || accent == null) {
-            error = context.getString(R.string.widget_settings_invalid_color)
-            return
-        }
-        error = null
         WidgetAppearanceManager.save(
             context,
-            WidgetAppearance(background, primary, accent, fontSize)
+            WidgetAppearance(backgroundColor, primaryColor, accentColor, fontSize)
         )
         scope.launch {
             BalanceWidgetUpdater.refreshFromDatabase(context)
@@ -99,7 +105,10 @@ fun WidgetSettingsScreen(
                 title = { Text(stringResource(R.string.widget_settings_title)) },
                 navigationIcon = {
                     androidx.compose.material3.IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 }
             )
@@ -128,36 +137,39 @@ fun WidgetSettingsScreen(
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.widget_settings_colors_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
-                        ColorInput(
+                        WidgetColorPalette(
                             label = stringResource(R.string.widget_settings_background),
-                            value = backgroundHex,
-                            onValueChange = { backgroundHex = it }
+                            colors = widgetBackgroundPalette,
+                            selectedColor = backgroundColor,
+                            onColorSelected = { backgroundColor = it }
                         )
-                        ColorInput(
+                        WidgetColorPalette(
                             label = stringResource(R.string.widget_settings_primary),
-                            value = primaryHex,
-                            onValueChange = { primaryHex = it }
+                            colors = widgetPrimaryPalette,
+                            selectedColor = primaryColor,
+                            onColorSelected = { primaryColor = it }
                         )
-                        ColorInput(
+                        WidgetColorPalette(
                             label = stringResource(R.string.widget_settings_accent),
-                            value = accentHex,
-                            onValueChange = { accentHex = it }
+                            colors = widgetAccentPalette,
+                            selectedColor = accentColor,
+                            onColorSelected = { accentColor = it }
                         )
                         Text(
                             text = stringResource(R.string.widget_settings_preview),
                             style = MaterialTheme.typography.labelLarge
                         )
                         WidgetPreview(
-                            background = parseHex(backgroundHex),
-                            primary = parseHex(primaryHex),
-                            accent = parseHex(accentHex),
+                            background = backgroundColor,
+                            primary = primaryColor,
+                            accent = accentColor,
                             fontSize = fontSize
                         )
                     }
@@ -189,9 +201,6 @@ fun WidgetSettingsScreen(
                 }
             }
             item {
-                error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error)
-                }
                 Button(
                     onClick = ::save,
                     modifier = Modifier
@@ -207,46 +216,53 @@ fun WidgetSettingsScreen(
 }
 
 @Composable
-private fun ColorInput(
+private fun WidgetColorPalette(
     label: String,
-    value: String,
-    onValueChange: (String) -> Unit
+    colors: List<Color>,
+    selectedColor: Int,
+    onColorSelected: (Int) -> Unit
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        label = { Text(label) },
-        leadingIcon = {
-            val color = runCatching { Color.parseColor(value) }.getOrNull()
-            Box(
-                modifier = Modifier
-                    .size(22.dp)
-                    .clip(CircleShape)
-                    .background(
-                        color?.let { androidx.compose.ui.graphics.Color(it) }
-                            ?: MaterialTheme.colorScheme.surfaceVariant
-                    )
-            )
-        },
-        supportingText = { Text("#RRGGBB") }
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            colors.forEach { color ->
+                val colorInt = color.toArgb()
+                val isSelected = colorInt == selectedColor
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(color)
+                        .then(
+                            if (isSelected) {
+                                Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                            } else {
+                                Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                            }
+                        )
+                        .clickable { onColorSelected(colorInt) }
+                )
+            }
+        }
+    }
 }
 
 @Composable
 private fun WidgetPreview(
-    background: Int?,
-    primary: Int?,
-    accent: Int?,
+    background: Int,
+    primary: Int,
+    accent: Int,
     fontSize: Float
 ) {
-    val bg = background?.let { androidx.compose.ui.graphics.Color(it) }
-        ?: MaterialTheme.colorScheme.primary
-    val fg = primary?.let { androidx.compose.ui.graphics.Color(it) }
-        ?: MaterialTheme.colorScheme.onPrimary
-    val secondary = accent?.let { androidx.compose.ui.graphics.Color(it) }
-        ?: MaterialTheme.colorScheme.error
+    val bg = Color(background)
+    val fg = Color(primary)
+    val secondary = Color(accent)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -256,7 +272,12 @@ private fun WidgetPreview(
     ) {
         Text("گلنگدن", color = fg.copy(alpha = 0.75f), fontSize = (fontSize * 0.75f).sp)
         Text("موجودی کل", color = fg.copy(alpha = 0.75f), fontSize = (fontSize * 0.75f).sp)
-        Text("۱۲٬۵۰۰٬۰۰۰ تومان", color = fg, fontSize = (fontSize * 1.35f).sp, fontWeight = FontWeight.Bold)
+        Text(
+            "۱۲٬۵۰۰٬۰۰۰ تومان",
+            color = fg,
+            fontSize = (fontSize * 1.35f).sp,
+            fontWeight = FontWeight.Bold
+        )
         Spacer(modifier = Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("هزینه امروز", color = fg.copy(alpha = 0.75f), fontSize = (fontSize * 0.65f).sp)
@@ -264,5 +285,3 @@ private fun WidgetPreview(
         }
     }
 }
-
-private fun Int.toHex(): String = "#%06X".format(this and 0xFFFFFF)
