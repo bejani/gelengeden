@@ -125,7 +125,13 @@ fun HomeScreen(
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val selectedCategory = uiState.selectedCategory
     var deferredBankSmsId by remember { mutableStateOf<Long?>(null) }
-    val reviewSms = pendingBankSms.firstOrNull { it.id != deferredBankSmsId }
+    var recordedSmsMessage by remember { mutableStateOf<String?>(null) }
+    var recordedHasNext by remember { mutableStateOf(false) }
+    val reviewSms = if (recordedSmsMessage == null) {
+        pendingBankSms.firstOrNull { it.id != deferredBankSmsId }
+    } else {
+        null
+    }
     var pendingDelete by remember { mutableStateOf<Transaction?>(null) }
     var showExportDialog by remember { mutableStateOf(false) }
     var pendingExport by remember { mutableStateOf<PendingExport?>(null) }
@@ -732,19 +738,34 @@ fun HomeScreen(
             onConfirm = { title, category ->
                 viewModel.recordPendingBankSms(pendingSms.id, title, category) { result ->
                     if (result.isSuccess) {
-                        scope.launch {
-                            snackbarHostState.showSnackbar(
-                                context.getString(
-                                    if (pendingBankSms.size > 1) {
-                                        R.string.sms_recorded_next
-                                    } else {
-                                        R.string.sms_recorded_success
-                                    }
-                                )
-                            )
-                        }
+                        val hasNext = pendingBankSms.any { it.id != pendingSms.id }
+                        recordedHasNext = hasNext
+                        recordedSmsMessage = context.getString(
+                            if (hasNext) R.string.sms_recorded_next else R.string.sms_recorded_success
+                        )
                         deferredBankSmsId = null
                     }
+                }
+            }
+        )
+    }
+
+    recordedSmsMessage?.let { message ->
+        AlertDialog(
+            onDismissRequest = { recordedSmsMessage = null },
+            title = { Text(stringResource(R.string.sms_recorded_title)) },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { recordedSmsMessage = null }) {
+                    Text(
+                        stringResource(
+                            if (recordedHasNext) {
+                                R.string.sms_recorded_continue
+                            } else {
+                                R.string.done
+                            }
+                        )
+                    )
                 }
             }
         )
