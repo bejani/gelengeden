@@ -40,7 +40,6 @@ import com.gelengeden.app.data.Transaction
 import com.gelengeden.app.data.TransactionType
 import com.gelengeden.app.ui.theme.ExpenseRed
 import com.gelengeden.app.ui.theme.IncomeGreen
-import com.gelengeden.app.ui.util.formatDate
 import com.gelengeden.app.ui.util.formatMoney
 import com.gelengeden.app.ui.util.formatPersianDate
 import com.gelengeden.app.ui.viewmodel.TransactionViewModel
@@ -196,7 +195,7 @@ private fun CategoryDetailTransactionRow(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = formatDate(transaction.dateMillis),
+                    text = formatPersianDate(transaction.dateMillis),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
