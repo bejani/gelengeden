@@ -215,6 +215,8 @@
 
     <!-- Home screen widget -->
     <string name="widget_balance_description">خلاصهٔ مالی، هزینه‌ها، آخرین تراکنش و روند موجودی را روی صفحهٔ اصلی نشان می‌دهد</string>
+    <string name="widget_header_hint">خلاصه مالی</string>
+    <string name="widget_details_label">جزئیات</string>
     <string name="widget_placeholder_amount">۰ تومان</string>
     <string name="widget_today_expense">هزینه امروز</string>
     <string name="widget_month_expense">هزینه این ماه</string>

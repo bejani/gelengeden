@@ -135,9 +135,11 @@ object BalanceWidgetUpdater {
         views.setInt(R.id.widget_root, "setBackgroundColor", appearance.backgroundColor)
         listOf(
             R.id.widget_app_name,
+            R.id.widget_header_hint,
             R.id.widget_balance_label,
             R.id.widget_today_expense_label,
             R.id.widget_month_expense_label,
+            R.id.widget_details_label,
             R.id.widget_top_category_value,
             R.id.widget_month_comparison_value,
             R.id.widget_balance_trend_value
@@ -153,9 +155,11 @@ object BalanceWidgetUpdater {
 
         setTextSize(views, appearance.fontSizeSp * 0.75f,
             R.id.widget_app_name,
+            R.id.widget_header_hint,
             R.id.widget_balance_label,
             R.id.widget_today_expense_label,
-            R.id.widget_month_expense_label)
+            R.id.widget_month_expense_label,
+            R.id.widget_details_label)
         setTextSize(views, appearance.fontSizeSp * 1.35f, R.id.widget_balance_value)
         setTextSize(views, appearance.fontSizeSp, R.id.widget_today_expense_value, R.id.widget_month_expense_value)
         setTextSize(views, appearance.fontSizeSp * 0.82f,
