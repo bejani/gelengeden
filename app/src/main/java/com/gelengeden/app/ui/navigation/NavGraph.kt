@@ -21,6 +21,7 @@ import com.gelengeden.app.ui.screens.ManageCategoriesScreen
 import com.gelengeden.app.ui.screens.ReportsScreen
 import com.gelengeden.app.ui.screens.QuickAddTemplatesScreen
 import com.gelengeden.app.ui.screens.SettingsScreen
+import com.gelengeden.app.ui.screens.WidgetSettingsScreen
 import com.gelengeden.app.data.TransactionType
 import com.gelengeden.app.ui.viewmodel.AuthViewModel
 import com.gelengeden.app.ui.viewmodel.TransactionViewModel
@@ -36,6 +37,7 @@ object Routes {
     const val BACKUP = "backup"
     const val ABOUT = "about"
     const val SETTINGS = "settings"
+    const val WIDGET_SETTINGS = "widget_settings"
     const val BANK_SMS_SETTINGS = "bank_sms_settings"
     const val CATEGORY_DETAIL = "category_detail/{category}/{type}/{start}/{end}"
 
@@ -193,11 +195,18 @@ fun GelengedenNavGraph(
                 appearanceManager = appearanceManager,
                 onBack = { navController.popBackStack() },
                 onBankSmsClick = { navController.navigate(Routes.BANK_SMS_SETTINGS) },
+                onWidgetClick = { navController.navigate(Routes.WIDGET_SETTINGS) },
                 onLoggedOut = {
                     // Auth gate in MainActivity will show LoginScreen;
                     // clear nested back stack so we don't restore mid-flow after re-login.
                     navController.popBackStack(Routes.HOME, inclusive = false)
                 }
+            )
+        }
+
+        composable(Routes.WIDGET_SETTINGS) {
+            WidgetSettingsScreen(
+                onBack = { navController.popBackStack() }
             )
         }
 

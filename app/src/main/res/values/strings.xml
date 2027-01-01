@@ -423,4 +423,20 @@
     <string name="login_error_wrong_pattern">الگو نادرست است.</string>
     <string name="login_error_pattern_not_set">ابتدا یک الگو در تنظیمات بسازید.</string>
 
+    <!-- Widget appearance -->
+    <string name="settings_widget_title">شخصی‌سازی ویجت</string>
+    <string name="settings_widget_body">رنگ‌ها و اندازهٔ نوشته‌های ویجت صفحهٔ اصلی را تنظیم کنید.</string>
+    <string name="settings_widget_open">تنظیمات ویجت</string>
+    <string name="widget_settings_title">تنظیمات ویجت</string>
+    <string name="widget_settings_body">این تنظیمات روی همهٔ ویجت‌های مالی برنامه اعمال می‌شود.</string>
+    <string name="widget_settings_colors_title">رنگ‌های ویجت</string>
+    <string name="widget_settings_background">رنگ زمینه</string>
+    <string name="widget_settings_primary">رنگ اصلی</string>
+    <string name="widget_settings_accent">رنگ مکمل</string>
+    <string name="widget_settings_preview">پیش‌نمایش</string>
+    <string name="widget_settings_font_size">اندازهٔ فونت</string>
+    <string name="widget_settings_save">ذخیره و به‌روزرسانی ویجت‌ها</string>
+    <string name="widget_settings_saved">تنظیمات ذخیره شد و ویجت‌ها به‌روزرسانی شدند.</string>
+    <string name="widget_settings_invalid_color">لطفاً رنگ‌ها را با قالب معتبر مانند #1565C0 وارد کنید.</string>
+
 </resources>

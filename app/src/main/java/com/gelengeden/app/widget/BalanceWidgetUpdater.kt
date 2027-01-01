@@ -5,12 +5,14 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.TypedValue
 import android.widget.RemoteViews
 import com.gelengeden.app.GelengedenApp
 import com.gelengeden.app.MainActivity
 import com.gelengeden.app.R
 import com.gelengeden.app.data.Transaction
 import com.gelengeden.app.data.TransactionType
+import com.gelengeden.app.data.WidgetAppearanceManager
 import com.gelengeden.app.ui.util.formatMoney
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -128,6 +130,40 @@ object BalanceWidgetUpdater {
 
     private fun buildRemoteViews(context: Context, summary: WidgetSummary): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_balance)
+        val appearance = WidgetAppearanceManager.load(context)
+        val muted = (appearance.primaryColor and 0x00FFFFFF) or 0xB0000000.toInt()
+        views.setInt(R.id.widget_root, "setBackgroundColor", appearance.backgroundColor)
+        listOf(
+            R.id.widget_app_name,
+            R.id.widget_balance_label,
+            R.id.widget_today_expense_label,
+            R.id.widget_month_expense_label,
+            R.id.widget_top_category_value,
+            R.id.widget_month_comparison_value,
+            R.id.widget_balance_trend_value
+        ).forEach { id -> views.setInt(id, "setTextColor", muted) }
+        listOf(
+            R.id.widget_balance_value,
+            R.id.widget_last_transaction_value
+        ).forEach { id -> views.setInt(id, "setTextColor", appearance.primaryColor) }
+        listOf(
+            R.id.widget_today_expense_value,
+            R.id.widget_month_expense_value
+        ).forEach { id -> views.setInt(id, "setTextColor", appearance.accentColor) }
+
+        setTextSize(views, appearance.fontSizeSp * 0.75f,
+            R.id.widget_app_name,
+            R.id.widget_balance_label,
+            R.id.widget_today_expense_label,
+            R.id.widget_month_expense_label)
+        setTextSize(views, appearance.fontSizeSp * 1.35f, R.id.widget_balance_value)
+        setTextSize(views, appearance.fontSizeSp, R.id.widget_today_expense_value, R.id.widget_month_expense_value)
+        setTextSize(views, appearance.fontSizeSp * 0.82f,
+            R.id.widget_top_category_value,
+            R.id.widget_month_comparison_value,
+            R.id.widget_last_transaction_value,
+            R.id.widget_balance_trend_value)
+
         views.setTextViewText(R.id.widget_balance_value, formatMoney(summary.balance))
         views.setTextViewText(R.id.widget_today_expense_value, formatMoney(summary.todayExpense))
         views.setTextViewText(R.id.widget_month_expense_value, formatMoney(summary.monthExpense))
@@ -175,6 +211,12 @@ object BalanceWidgetUpdater {
         )
         views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
         return views
+    }
+
+    private fun setTextSize(views: RemoteViews, sizeSp: Float, vararg ids: Int) {
+        ids.forEach { id ->
+            views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sizeSp)
+        }
     }
 
     private fun monthComparison(context: Context, current: Double, previous: Double): String = when {

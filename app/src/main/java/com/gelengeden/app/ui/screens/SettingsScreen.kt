@@ -84,6 +84,7 @@ fun SettingsScreen(
     appearanceManager: AppearanceManager,
     onBack: () -> Unit,
     onBankSmsClick: () -> Unit,
+    onWidgetClick: () -> Unit,
     onLoggedOut: () -> Unit
 ) {
     val context = LocalContext.current
@@ -235,6 +236,39 @@ fun SettingsScreen(
                             selected = themeStyle == AppearanceManager.ThemeStyle.YOUTHFUL,
                             onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.YOUTHFUL) }
                         )
+                    }
+                }
+            }
+
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_widget_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.settings_widget_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        OutlinedButton(
+                            onClick = onWidgetClick,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(stringResource(R.string.settings_widget_open))
+                        }
                     }
                 }
             }
