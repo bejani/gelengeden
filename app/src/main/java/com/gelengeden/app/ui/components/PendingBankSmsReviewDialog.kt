@@ -20,21 +20,19 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
@@ -172,6 +170,17 @@ fun PendingBankSmsReviewDialog(
                             selectedCategory = category,
                             onClick = { showCategoryPicker = true }
                         )
+                        if (showCategoryPicker) {
+                            SmsCategoryPickerContent(
+                                categories = categories,
+                                selectedCategory = category,
+                                onSelect = {
+                                    category = it
+                                    showCategoryPicker = false
+                                },
+                                onClose = { showCategoryPicker = false }
+                            )
+                        }
                     }
                 }
 
@@ -204,17 +213,6 @@ fun PendingBankSmsReviewDialog(
         }
     }
 
-    if (showCategoryPicker) {
-        SmsCategoryPickerSheet(
-            categories = categories,
-            selectedCategory = category,
-            onSelect = {
-                category = it
-                showCategoryPicker = false
-            },
-            onDismiss = { showCategoryPicker = false }
-        )
-    }
 }
 
 @Composable
@@ -249,15 +247,13 @@ private fun CategorySelectorField(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SmsCategoryPickerSheet(
+private fun SmsCategoryPickerContent(
     categories: List<String>,
     selectedCategory: String,
     onSelect: (String) -> Unit,
-    onDismiss: () -> Unit
+    onClose: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by remember { mutableStateOf("") }
     val sortedCategories = remember(categories) {
         categories.sortedWith(Collator.getInstance(Locale("fa")))
@@ -268,23 +264,33 @@ private fun SmsCategoryPickerSheet(
         else sortedCategories.filter { it.contains(normalizedQuery, ignoreCase = true) }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = MaterialTheme.shapes.extraLarge
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        tonalElevation = 1.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp)
+                .padding(12.dp)
         ) {
-            Text(
-                text = stringResource(R.string.sms_review_category_label),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.sms_review_category_label),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = onClose) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -317,7 +323,7 @@ private fun SmsCategoryPickerSheet(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 420.dp),
+                        .heightIn(min = 64.dp, max = 240.dp),
                     contentPadding = PaddingValues(bottom = 8.dp)
                 ) {
                     items(filtered, key = { it }) { name ->
