@@ -299,6 +299,11 @@
     <string name="settings_theme_style_modern">مدرن · آبی و فیروزه‌ای</string>
     <string name="settings_theme_style_classic">کلاسیک · قهوه‌ای گرم</string>
     <string name="settings_theme_style_youthful">جوان‌پسند · بنفش و صورتی</string>
+    <string name="settings_theme_style_ocean">اقیانوسی · آبی و سبزآبی</string>
+    <string name="settings_theme_style_forest">جنگلی · سبز و زیتونی</string>
+    <string name="settings_theme_style_sunset">غروب · نارنجی و مرجانی</string>
+    <string name="settings_theme_style_rose">رز · صورتی و ارغوانی</string>
+    <string name="settings_theme_style_monochrome">تک‌رنگ · خاکستری و نقره‌ای</string>
     <string name="settings_change_password_title">تغییر رمز عبور</string>
     <string name="settings_change_password_body">رمز فعلی را وارد کنید و رمز جدید بسازید (حداقل %1$d کاراکتر).</string>
     <string name="settings_current_password">رمز فعلی</string>

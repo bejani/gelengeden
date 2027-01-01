@@ -236,6 +236,31 @@ fun SettingsScreen(
                             selected = themeStyle == AppearanceManager.ThemeStyle.YOUTHFUL,
                             onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.YOUTHFUL) }
                         )
+                        AppearanceModeOption(
+                            label = stringResource(R.string.settings_theme_style_ocean),
+                            selected = themeStyle == AppearanceManager.ThemeStyle.OCEAN,
+                            onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.OCEAN) }
+                        )
+                        AppearanceModeOption(
+                            label = stringResource(R.string.settings_theme_style_forest),
+                            selected = themeStyle == AppearanceManager.ThemeStyle.FOREST,
+                            onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.FOREST) }
+                        )
+                        AppearanceModeOption(
+                            label = stringResource(R.string.settings_theme_style_sunset),
+                            selected = themeStyle == AppearanceManager.ThemeStyle.SUNSET,
+                            onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.SUNSET) }
+                        )
+                        AppearanceModeOption(
+                            label = stringResource(R.string.settings_theme_style_rose),
+                            selected = themeStyle == AppearanceManager.ThemeStyle.ROSE,
+                            onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.ROSE) }
+                        )
+                        AppearanceModeOption(
+                            label = stringResource(R.string.settings_theme_style_monochrome),
+                            selected = themeStyle == AppearanceManager.ThemeStyle.MONOCHROME,
+                            onClick = { appearanceManager.setThemeStyle(AppearanceManager.ThemeStyle.MONOCHROME) }
+                        )
                     }
                 }
             }
